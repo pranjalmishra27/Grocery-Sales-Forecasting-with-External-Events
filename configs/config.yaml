@@ -1,0 +1,105 @@
+# ============================================================
+# Grocery Sales Forecasting - Master Configuration
+# ============================================================
+
+project:
+  name: "grocery_sales_forecasting"
+  version: "1.0.0"
+  random_seed: 42
+  log_level: "INFO"
+
+paths:
+  data_dir: "data/"
+  outputs_dir: "outputs/"
+  models_dir: "outputs/models/"
+  plots_dir: "outputs/plots/"
+  submissions_dir: "outputs/submissions/"
+  logs_dir: "outputs/logs/"
+  mlflow_uri: "mlflow_artifacts/"
+
+data:
+  train_file: "train.csv"
+  test_file: "test.csv"
+  holidays_file: "holidays_events.csv"
+  oil_file: "oil.csv"
+  stores_file: "stores.csv"
+  transactions_file: "transactions.csv"
+  date_column: "date"
+  target_column: "sales"
+  id_columns: ["store_nbr", "family"]
+
+feature_engineering:
+  lag_days: [1, 7, 14, 28]
+  rolling_windows: [7, 14, 28]
+  rolling_stats: ["mean", "median", "std", "min", "max"]
+  cyclical_features: ["dayofweek", "month"]
+
+validation:
+  strategy: "expanding_window"   # expanding_window or time_series_split
+  n_splits: 5
+  gap_days: 16                   # Kaggle test gap
+  val_size_days: 30
+
+training:
+  final_retrain_full_history: true
+
+models:
+  baseline:
+    moving_average_window: 7
+  
+  lightgbm:
+    n_estimators: 2000
+    learning_rate: 0.05
+    num_leaves: 127
+    max_depth: -1
+    min_child_samples: 20
+    feature_fraction: 0.8
+    bagging_fraction: 0.8
+    bagging_freq: 5
+    reg_alpha: 0.1
+    reg_lambda: 0.1
+    early_stopping_rounds: 100
+    verbose: -1
+
+  xgboost:
+    n_estimators: 2000
+    learning_rate: 0.05
+    max_depth: 8
+    min_child_weight: 5
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 0.1
+    early_stopping_rounds: 100
+    verbosity: 0
+
+  catboost:
+    iterations: 2000
+    learning_rate: 0.05
+    depth: 8
+    l2_leaf_reg: 3
+    early_stopping_rounds: 100
+    verbose: 0
+
+ensemble:
+  method: "weighted_average"    # weighted_average, stacking, blending
+  weights:
+    lightgbm: 0.4
+    xgboost: 0.3
+    catboost: 0.3
+
+evaluation:
+  primary_metric: "rmsle"
+  metrics: ["rmsle", "rmse", "mae", "mape"]
+  n_top_errors: 20
+
+mlflow:
+  experiment_name: "grocery_sales_forecasting"
+  tracking_enabled: true
+  log_artifacts: true
+  log_model: true
+
+explainability:
+  shap_sample_size: 1000
+  top_features: 30
+  generate_pdp: true

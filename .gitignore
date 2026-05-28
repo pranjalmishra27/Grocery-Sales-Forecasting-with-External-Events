@@ -1,36 +1,9 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-env/
-.env
-.env.*
-
-# Local tooling
-.idea/
-.vscode/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Kaggle/raw data - download separately
-data/*.csv
-data/*.zip
-
-# Generated experiment artifacts
+data/
+outputs/
 mlflow_artifacts/
-catboost_info/
-outputs/logs/*
-!outputs/logs/.gitkeep
-outputs/models/*
-!outputs/models/.gitkeep
-outputs/submissions/*.csv
-
-# Accidental scratch folder
-/{data,notebooks,src/
-
-# OS files
-.DS_Store
-Thumbs.db
+.venv/
+__pycache__/
+*.pyc
+*.cbm
+*.txt
+*.json
